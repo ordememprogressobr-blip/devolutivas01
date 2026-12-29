@@ -193,7 +193,8 @@ if(ids.length&&!$('gen').disabled){ids.forEach(i=>tentadas.add(K(i)));lote=ids.l
 catch(e){$('sync').textContent='Forms não conectado: '+(e.code||e.message)}finally{buscando=false;$('forms').disabled=false}}
 function iniciaForms(){if(!window.respostasForms)return;try{$('auto').checked=localStorage.getItem('dev-cnie-auto')!=='0'}catch(e){}
 $('auto').onchange=()=>{try{localStorage.setItem('dev-cnie-auto',$('auto').checked?'1':'0')}catch(e){}if($('auto').checked)sincroniza()};
-$('forms').onclick=sincroniza;sincroniza();setInterval(()=>{if(!document.hidden)sincroniza()},120000)}
+$('forms').onclick=sincroniza;sincroniza();setInterval(()=>{if(!document.hidden)sincroniza()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincroniza()})}
 
 // e-mail: só carta revisada, um destinatário por vez, enviado pela conta dona da planilha
 async function enviar(i,denovo){const p=P[i],m=M[K(i)],para=EMAIL[pessoa(p)];
