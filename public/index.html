@@ -69,6 +69,9 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 <select id="uf" aria-label="Estado"></select>
 <select id="st" aria-label="Situação"><option value="">Todas as situações</option><option>Sem texto</option><option>Rascunho</option><option>Revisado</option></select>
 <button id="lote">Gerar 20 mensagens</button><small id="aviso" role="status"></small>
+<button id="forms" style="width:100%">Buscar respostas do Forms</button><small id="sync" role="status" style="display:block"></small>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto" checked style="width:auto"> Gerar sozinho as cartas novas</label>
+<details><summary>Treinar o Gemini</summary><p>Escreva como as cartas devem ser. As 2 últimas revisadas também servem de exemplo.</p><textarea id="guia" rows="6" aria-label="Orientações para o Gemini" placeholder="Ex.: frases mais curtas; comece por uma conquista concreta."></textarea></details>
 <div id="list"></div>
 <details><summary>Juntar textos</summary><button id="exp">Exportar meus textos</button><p>Importar arquivo de outra pessoa:</p><input type="file" id="imp" accept=".json"></details>
 <details><summary>Assinatura</summary><textarea id="ass" rows="4"></textarea></details>

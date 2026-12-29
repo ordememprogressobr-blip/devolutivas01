@@ -16,7 +16,16 @@ Descompacte o zip e envie o conteúdo (não o zip) para um repositório **privad
 2. Environment Variables:
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
-   - `ANTHROPIC_API_KEY` (console.anthropic.com, cobrada à parte da assinatura do Claude)
+   - `SENHA` (8 ou mais caracteres, a mesma que abre os dados)
+   - `GEMINI_API_KEY` (aistudio.google.com)
+   - `GEMINI_MODEL` (opcional)
+   - `PLANILHA_URL` e `PLANILHA_TOKEN` (abaixo)
+
+### Ligar as respostas do Forms
+1. Na planilha de respostas: Extensões > Apps Script. Cole o conteúdo de `planilha/Codigo.gs` e salve.
+2. Configurações do projeto > Propriedades do script: crie `TOKEN` com um texto aleatório de 20 ou mais caracteres.
+3. Implantar > Nova implantação > App da Web. Executar como: **Eu**. Quem pode acessar: **Qualquer pessoa** (sem o token não sai nada).
+4. Na Vercel: `PLANILHA_URL` = URL do app da Web (termina em `/exec`), `PLANILHA_TOKEN` = o mesmo TOKEN. Redeploy.
 3. Deploy. Se mudar uma variável depois, faça Redeploy.
 
 ## 4. Teste

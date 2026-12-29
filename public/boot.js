@@ -14,18 +14,36 @@
   }
 
   // geração com Gemini: precisa de SENHA e GEMINI_API_KEY na Vercel
+  const chama = (rota, corpo) => fetch(rota, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-senha': encodeURIComponent(senha) },
+    body: JSON.stringify(corpo)
+  });
+  const falhou = async r => {
+    const j = await r.json().catch(() => ({}));
+    return Object.assign(new Error(), { code: j.code || 'erro_' + r.status });
+  };
   const sample = async (prompt, o = {}) => {
     for (let n = 0; ; n++) {
-      const r = await fetch('api/gerar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-senha': encodeURIComponent(senha) },
-        body: JSON.stringify({ prompt })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) { o.onText?.({ text: j.text }); return { text: j.text }; }
-      if (r.status !== 429 || n === 2) throw Object.assign(new Error(), { code: j.code || 'erro_' + r.status });
+      const r = await chama('api/gerar', { prompt, sistema: o.system });
+      if (r.ok) {
+        const leitor = r.body.getReader(), dec = new TextDecoder();
+        let text = '';
+        for (;;) {
+          const { done, value } = await leitor.read();
+          if (done) return { text: text.trim() };
+          text += dec.decode(value, { stream: true });
+          o.onText?.({ text });
+        }
+      }
+      if (r.status !== 429 || n === 2) throw await falhou(r);
       await new Promise(ok => setTimeout(ok, 35000)); // limite por minuto do plano grátis
     }
+  };
+  window.respostasForms = async () => {
+    const r = await chama('api/respostas', {});
+    if (!r.ok) throw await falhou(r);
+    return (await r.json()).linhas;
   };
   sample.limits = async () => ({ webSearch: false });
   const downloads = { async save({ filename, data }) {
