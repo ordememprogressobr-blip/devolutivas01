@@ -97,7 +97,7 @@ losango(W-M-18,H-36,24,13,G,'S');art(String(pg),SER,14,c,W-M-18,H-31,'center')};
 const creme=()=>{nova();escuro=false;rect(C,0,0,W,H);pontos('#e6d6b4');marca()};
 const tinto=()=>{nova();escuro=true;vermelho();marca()};
 // capa
-vermelho(true);img('emblema',W/2,70,150);
+vermelho(true);img('cnie',W/2,68,190);
 art('CNIE CAPÍTULOS',BUN,40,G,W/2,322,'center',L);art('Autoavaliação',SER,82,C,W/2,398,'center',L);art('do Mestre Conselheiro',SCR,42,G,W/2,442,'center');estrelas(W/2,472,G);
 art(limpa(p.n),SER,30,C,W/2,530,'center',L);txt(d.splitTextToSize('Capítulo '+cap+', nº '+limpa(p.num),L)[0],W/2,556,'Light',12,C,'center');txt(limpa(p.uf),W/2,575,'Light',12,C,'center');
 oval('2026.2',W/2,628,C);img('logo',W/2,727,140);
@@ -108,7 +108,7 @@ y=368;for(const x of INTRO){const l=linhas(x,'Regular',12,L);f('Regular',12,T);f
 creme();art('Identificação',SER,54,V,M,120);art('quem viveu esta jornada',SCR,36,G,M+4,154);
 y=200;const campo=(r,v,z)=>{txt(r,M,y,'Bold',9,V);const l=linhas(v,'Regular',z,L);y+=z+6;for(const s of l){art(s[0],SER,z,T,M,y);y+=z+3}d.setDrawColor(G);d.setLineWidth(.8);d.line(M,y-z+12,W-M,y-z+12);y+=34-z/2};
 campo('MESTRE CONSELHEIRO',p.n,28);campo('CAPÍTULO',cap,24);campo('NÚMERO DO CAPÍTULO',p.num,24);campo('UF',p.uf,24);campo('GESTÃO','2026.2',24);
-if(idd){const l=linhas(idd,'Regular',12,L-60),h=82+l.length*19,top=y+4;rect(V,M,top,L,h);art('Seu nome significa',SER,24,G,W/2,top+38,'center');f('Regular',12,C);l.forEach((s,i)=>d.text(s[0],W/2,top+66+i*19,{align:'center'}))}
+if(idd){const l=linhas(idd,'Regular',12,L-60),h=82+l.length*19,top=y+4;rect(V,M,top,L,h);art('Seu nome significa:',SER,24,G,W/2,top+38,'center');f('Regular',12,C);l.forEach((s,i)=>d.text(s[0],W/2,top+66+i*19,{align:'center'}))}
 // respostas
 const pagina=()=>{creme();y=88};
 creme();art('Suas',SCR,44,G,M,91);art('RESPOSTAS',SER,54,V,M,140);y=182;

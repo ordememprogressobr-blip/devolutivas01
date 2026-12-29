@@ -1,18 +1,13 @@
+const confere = require('./_senha');
+
 module.exports = async (req, res) => {
   const falha = (status, code) => res.status(status).json({ code });
   if (req.method !== 'POST') return falha(405, 'metodo');
-  const { SUPABASE_URL, SUPABASE_ANON_KEY, ANTHROPIC_API_KEY, ANTHROPIC_MODEL } = process.env;
+  const { ANTHROPIC_API_KEY, ANTHROPIC_MODEL } = process.env;
+  if (!(await confere(req, res))) return;
   if (!ANTHROPIC_API_KEY) return falha(500, 'sem_chave_anthropic');
 
   try {
-    // só quem está na tabela admins pode gastar a chave
-    const auth = await fetch(SUPABASE_URL + '/rest/v1/rpc/is_admin', {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: req.headers.authorization || '', 'Content-Type': 'application/json' },
-      body: '{}'
-    });
-    if (!auth.ok || (await auth.json()) !== true) return falha(403, 'not_granted');
-
     const { prompt, webSearch } = req.body || {};
     if (typeof prompt !== 'string' || !prompt || prompt.length > 60000) return falha(400, 'pedido_invalido');
 
