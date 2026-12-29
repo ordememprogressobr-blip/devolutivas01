@@ -8,14 +8,20 @@ module.exports = async (req, res) => {
   if (!GEMINI_API_KEY) return falha(500, 'sem_chave_gemini');
   const { prompt } = req.body || {};
   if (typeof prompt !== 'string' || !prompt || prompt.length > 60000) return falha(400, 'pedido_invalido');
-  const modelo = GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  // cartas usam o modelo melhor; se a cota acabar, cai para o leve. O significado do nome vai direto no leve
+  const leve = 'gemini-3.5-flash-lite';
+  const modelos = prompt.length < 1000 ? [leve] : [GEMINI_MODEL || 'gemini-3.8-flash', leve];
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+    let r, j;
+    for (const modelo of modelos) {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
       method: 'POST',
       headers: { 'x-goog-api-key': GEMINI_API_KEY.trim(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
     });
-    const j = await r.json();
+    j = await r.json();
+      if (![404, 429, 503].includes(r.status)) break;
+    }
     if (!r.ok) {
       console.error(r.status, j.error?.message);
       return falha(r.status, r.status === 429 ? 'rate_limited' : 'gemini_' + r.status);
