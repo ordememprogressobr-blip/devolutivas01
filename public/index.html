@@ -54,9 +54,8 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 #aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;z-index:20;background:#1d1d1ff2;color:#fff;padding:12px 18px;border-radius:16px;text-align:center;font-size:.95rem}#aviso:empty{display:none}
 #pg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;z-index:19;background:var(--c);border:1px solid var(--l);border-radius:22px;padding:16px;box-shadow:0 12px 40px #0004;text-align:center}#pg b{display:block;font-size:1.8rem}#pg progress{width:100%;height:10px;accent-color:var(--a)}#pg span{display:block;margin:8px 0}
 </style><style>img{max-width:100%}[hidden]{display:none!important}</style>
-<style>#v0 .row #gen{padding:20px;font-size:1.25rem;font-weight:700}</style>
 <style>
-.topo{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin:14px 0 8px}.topo h1{font-size:1.5rem;margin:0}.topo .barra{width:100%;max-width:none;margin:4px 0 0;height:6px}
+.topo{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin:14px 0 8px}.topo h1{font-size:clamp(2.1rem,7vw,3.2rem);margin:6px 0;line-height:1.1;letter-spacing:-.035em;background:linear-gradient(100deg,var(--t) 35%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}.topo .barra{width:100%;max-width:none;margin:4px 0 0;height:6px}
 .kpis{grid-template-columns:repeat(6,1fr)!important;gap:8px;margin:8px 0 12px}.kpis button{border-radius:16px;padding:10px 6px;color:var(--t);display:flex;flex-direction:column;align-items:center}.kpis button b{font-size:1.35rem}.kpis button span{font-size:.75rem;color:var(--m);line-height:1.2}.kpis button[aria-pressed=true]{outline:2px solid var(--a)}
 .fixo{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-radius:16px;padding:8px}#q{font-size:1.05rem}.filtros{display:flex;gap:8px;margin-top:8px}.filtros>*{flex:1;min-width:0}
 .dot{vertical-align:middle}.Sem{background:var(--m)}.Enviado{background:var(--a)}.legenda p{white-space:pre-line}#mais{width:100%}
@@ -65,6 +64,26 @@ dialog{width:min(680px,94vw);max-height:88vh;overflow:auto;background:var(--c);c
 dialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}dialog td,dialog th{padding:5px 8px;border-bottom:1px solid var(--l);text-align:left}.hist{display:grid;grid-template-columns:28px 1fr 34px;gap:8px;align-items:center}
 @media(min-width:761px){#list{max-height:calc(100vh - 300px)!important;min-height:240px}.fixo{position:static;background:none;padding:0}}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(3,1fr)!important}.kpis div:first-child{grid-column:auto}.ler .topo{display:none}}
+</style>
+<style>
+button,select,input:not([type=checkbox]),summary{min-height:44px}input,select,textarea{font-size:16px}
+.row{gap:8px}#v0 .principais{display:flex;flex-wrap:wrap}#v0 .principais button{flex:1 1 130px;min-height:52px;font-weight:700;padding:10px 12px}
+#corrige{min-height:36px;padding:4px 12px;font-size:.85rem;margin-top:6px;box-shadow:none}
+.topo{flex-wrap:wrap}#mailcampos textarea{min-height:180px}
+@media(min-width:761px) and (max-width:1023px){main{grid-template-columns:270px minmax(0,1fr);gap:12px}.card{padding:16px}.kpis{grid-template-columns:repeat(3,1fr)!important}}
+@media(min-width:1500px){.wrap{max-width:1400px}main{grid-template-columns:400px minmax(0,1fr)}}
+@media(max-width:760px){
+.wrap{padding-inline:10px}.topo{margin-top:8px}.topo h1{font-size:clamp(1.7rem,8.5vw,2.5rem);flex:1}#abrecfg{font-size:0;width:44px;padding:0}#abrecfg::before{content:"⚙";font-size:1.3rem}
+.kpis{display:flex!important;overflow-x:auto;gap:8px;margin:6px -10px 8px;padding:4px 10px;scrollbar-width:none;scroll-snap-type:x proximity}.kpis button{flex:0 0 96px;scroll-snap-align:start}
+.card{padding:14px;border-radius:20px}#msg{min-height:52vh;padding:14px}
+#v0 .principais{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:6;background:var(--c);margin-inline:-14px;padding:10px 14px;border-top:1px solid var(--l)}
+#v0 .principais{display:grid;grid-template-columns:1.1fr 1.1fr .9fr;gap:6px}#v0 .principais button{min-width:0;font-size:.88rem;padding:8px 6px;line-height:1.2;border-radius:16px}
+.ler .kpis,.ler #onde{display:none!important}#v0 .principais .p{grid-column:auto;padding:8px 6px}article,.card,section{min-width:0}#v1 p,#meta,#nome{overflow-wrap:anywhere}
+#v0 .row:last-of-type,section .row{min-width:0}#v0 [style*="display:flex"]{flex-wrap:wrap}.seg button{min-width:0}
+.card{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--c)}
+#back{position:sticky;top:env(safe-area-inset-top,0px);z-index:7;background:var(--c)}
+dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.cab{position:sticky;top:0;background:var(--c);z-index:2}}
 </style>
 </head>
 <body>
@@ -75,14 +94,14 @@ dialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nu
 <div class="wrap" id="root" hidden>
 <header class="topo"><h1>Devolutivas CNIE</h1><button id="abrecfg">⚙ Configurações</button><div class="barra"><i id="bar"></i></div><small id="pct"></small></header>
 <small id="onde" role="status"></small>
-<div class="kpis"><button data-st=""><b id="k0"></b><span>todas</span></button><button data-st="Sem texto"><b id="k1"></b><span><i class="dot Sem"></i>sem carta</span></button><button data-st="Rascunho"><b id="k2"></b><span><i class="dot Rascunho"></i>rascunhos</span></button><button data-st="Revisado"><b id="k3"></b><span><i class="dot Revisado"></i>revisadas</span></button><button data-st="Enviado"><b id="k4"></b><span><i class="dot Enviado"></i>enviadas</span></button><button id="abrenotas"><b id="k5"></b><span>notas médias ›</span></button></div>
+<div class="kpis"><button data-st=""><b id="k0"></b><span>todas</span></button><button data-st="Sem texto"><b id="k1"></b><span><i class="dot Sem"></i>sem mensagem</span></button><button data-st="Rascunho"><b id="k2"></b><span><i class="dot Rascunho"></i>rascunhos</span></button><button data-st="Revisado"><b id="k3"></b><span><i class="dot Revisado"></i>revisadas</span></button><button data-st="Enviado"><b id="k4"></b><span><i class="dot Enviado"></i>enviadas</span></button><button id="abrenotas"><b id="k5"></b><span>notas médias ›</span></button></div>
 <main><aside>
 <div class="fixo"><input id="q" type="search" placeholder="Buscar nome, capítulo ou UF" aria-label="Buscar">
 <div class="filtros"><select id="uf" aria-label="Estado"></select><button id="zera">Limpar filtros</button></div>
 <small id="achados"></small></div>
 <select id="st" hidden><option value=""></option><option>Sem texto</option><option>Rascunho</option><option>Revisado</option><option>Enviado</option></select>
 <div class="filtros"><button id="lote">Gerar 20 mensagens</button><button id="envlote">Enviar revisadas</button></div><small id="aviso" role="status"></small>
-<details class="legenda"><summary>O que significam as bolinhas?</summary><p><i class="dot Sem"></i>Cinza: ainda sem carta.
+<details class="legenda"><summary>O que significam as bolinhas?</summary><p><i class="dot Sem"></i>Cinza: ainda sem mensagem.
 <i class="dot Rascunho"></i>Laranja: rascunho, falta revisar.
 <i class="dot Revisado"></i>Verde: revisada, falta enviar.
 <i class="dot Enviado"></i>Azul: enviada por e-mail.
@@ -90,12 +109,13 @@ dialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nu
 <div id="list"></div><button id="mais">Mostrar mais 20</button>
 <dialog id="cfg"><div class="cab"><h2>Configurações</h2><button id="fechacfg">Fechar</button></div>
 <button id="forms" hidden></button><small id="sync" role="status"></small>
-<label><input type="checkbox" id="auto" checked> Gerar sozinho as cartas novas</label>
+<label><input type="checkbox" id="auto" checked> Gerar sozinho as mensagens novas</label>
 <label><input type="checkbox" id="mail"> Abrir o envio ao marcar revisada</label>
 <label><input type="checkbox" id="fundo" checked> Análise profunda (mais lenta)</label>
 <details><summary>Histórico de ajustes</summary><div id="hist"></div></details>
-<details><summary>Treinar o Gemini</summary><p>Escreva como as cartas devem ser. As 2 últimas revisadas também servem de exemplo.</p><textarea id="guia" rows="6" aria-label="Orientações para o Gemini" placeholder="Ex.: frases mais curtas; comece por uma conquista concreta."></textarea></details>
+<details><summary>Treinar o Gemini</summary><p>Escreva como as mensagens devem ser. As 2 últimas revisadas também servem de exemplo.</p><textarea id="guia" rows="6" aria-label="Orientações para o Gemini" placeholder="Ex.: frases mais curtas; comece por uma conquista concreta."></textarea></details>
 <button id="subir" hidden>Enviar os textos deste aparelho ao banco</button>
+<details><summary>Mensagem do e-mail</summary><div id="mailcampos"></div></details>
 <details><summary>Juntar textos</summary><button id="exp">Exportar meus textos</button><p>Importar arquivo de outra pessoa:</p><input type="file" id="imp" accept=".json"></details>
 <details><summary>Assinatura</summary><textarea id="ass" rows="4"></textarea></details>
 </dialog>
@@ -103,10 +123,11 @@ dialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nu
 <div class="card"><h2 id="nome"></h2><small id="meta"></small><div class="notas" id="notas"></div>
 <div class="seg" role="tablist"><button id="t0" role="tab" aria-selected="true">Mensagem</button><button id="t1" role="tab" aria-selected="false">Respostas</button></div>
 <section id="v0"><small>Significado do nome</small><textarea id="idd" rows="3" placeholder="É criado junto com a mensagem" aria-label="Significado do nome" style="margin:4px 0 12px"></textarea><small>Mensagem</small><textarea id="msg" aria-label="Mensagem" placeholder="Toque em Gerar mensagem ou escreva aqui"></textarea>
-<div class="row"><button class="p" id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="limpar">Limpar mensagem</button><button id="send">Enviar por e-mail</button><button id="down" hidden>Baixar documento</button></div><div style="margin-top:16px"><small>Quer mudar algo? O Gemini altera só o que você pedir.</small>
+<div class="row principais"><button class="p" id="gen">Gerar mensagem</button><button id="ok">Marcar revisada</button><button id="send">Enviar</button></div>
+<div class="row"><button id="save">Salvar</button><button id="copy">Copiar</button><button id="limpar">Limpar</button><button id="down" hidden>Baixar documento</button></div><div style="margin-top:16px"><small>Quer mudar algo? O Gemini altera só o que você pedir.</small>
 <input id="motivo" type="text" placeholder="Ex.: fale mais da dificuldade no segundo parágrafo" aria-label="O que mudar" style="margin:6px 0">
-<div style="display:flex;gap:8px"><button id="boa">Ficou boa</button><button id="ruim">Ajustar carta</button><button id="desfaz">Desfazer ajuste</button></div>
-<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar nas próximas cartas</label></div>
+<div style="display:flex;gap:8px"><button id="boa">Ficou boa</button><button id="ruim">Ajustar mensagem</button><button id="desfaz">Desfazer ajuste</button></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar nas próximas mensagens</label></div>
 </section>
 <section id="v1" hidden><div id="resp"></div></section>
 <div class="row"><button id="prev">‹ Anterior</button><button id="next">Próximo ›</button></div></div></article></main></div>
