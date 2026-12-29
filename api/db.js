@@ -6,7 +6,8 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return falha(405, 'metodo');
   if (!(await confere(req, res))) return;
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const chave = (process.env.SUPABASE_SERVICE_KEY || '').trim();
+  const { SUPABASE_SERVICE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SECRET_KEY } = process.env; // os dois últimos vêm da integração Vercel-Supabase
+  const chave = (SUPABASE_SERVICE_KEY || SUPABASE_SERVICE_ROLE_KEY || SUPABASE_SECRET_KEY || '').trim();
   if (!url || !chave) return falha(500, 'sem_supabase');
   const headers = { apikey: chave, 'Content-Type': 'application/json' };
   if (chave.startsWith('eyJ')) headers.Authorization = 'Bearer ' + chave; // chave service_role antiga

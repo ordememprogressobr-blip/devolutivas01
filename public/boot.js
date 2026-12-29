@@ -66,7 +66,7 @@
     };
     let inicio;
     try { inicio = await lista(); }
-    catch (e) { if (e.code === 'sem_supabase' || e.code === 'erro_404') return; inicio = e; }
+    catch (e) { if (e.code === 'sem_supabase' || e.code === 'erro_404') { window.semBanco = e.code; return; } inicio = e; }
     const ouvintes = [];
     let gravando = 0, versao = 0;
     const avisa = docs => ouvintes.forEach(o => {

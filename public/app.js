@@ -155,10 +155,10 @@ await dl.save({filename:'Autoavaliacao - '+p.n.replace(/[^\p{L}\p{N} ]/gu,'')+'.
 catch(e){say(e.code=='declined'?'Download cancelado.':'Download não concluído ('+(e.code||e.message)+').')}};
 if(!window.claude){leIds();dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};$('down').hidden=false;try{M=JSON.parse(localStorage.getItem('dev-cnie-2')||localStorage.getItem('dev-cnie'))||{}}catch(e){}migra();list();show()}
 (async()=>{if(!window.claude)return;sample=await claude.use('sample');dl=await claude.use('downloads');$('down').hidden=!dl;db=await claude.use('db');
-if(!db){leIds();try{M=JSON.parse(localStorage.getItem('dev-cnie-2'))||{}}catch(e){}pronto=true;list();show();iniciaForms();return}
+if(!db){$('onde').textContent='⚠ Salvando SÓ NESTE APARELHO: o banco não está ligado ('+(window.semBanco||'sem conexão')+').';leIds();try{M=JSON.parse(localStorage.getItem('dev-cnie-2'))||{}}catch(e){}pronto=true;list();show();iniciaForms();return}
 const espera=setTimeout(()=>say('Os textos salvos ainda não carregaram. A edição fica bloqueada até lá.'),10000);
 let primeira=true;
-db.collection('msgs').onSnapshot(s=>{s.docs.forEach(d=>M[d.id]=d.data());migra();if(primeira){primeira=false;sobeLocal();setTimeout(iniciaForms)}pronto=true;clearTimeout(espera);trava();list();if(!dirty&&document.activeElement!=$('msg'))show()},()=>say('Falha ao carregar os textos salvos. Recarregue a página.'));
+db.collection('msgs').onSnapshot(s=>{s.docs.forEach(d=>M[d.id]=d.data());migra();if(primeira){primeira=false;$('onde').textContent='✓ Textos salvos no banco, iguais em todos os aparelhos.';$('subir').hidden=false;sobeLocal();setTimeout(iniciaForms)}pronto=true;clearTimeout(espera);trava();list();if(!dirty&&document.activeElement!=$('msg'))show()},()=>say('Falha ao carregar os textos salvos. Recarregue a página.'));
 db.doc('config/nomes').onSnapshot(s=>{if(!s.exists&&s.metadata?.fromCache)return;IDS={...IDS,...(s.exists?s.data():{})};idsOk=true;trava();if(document.activeElement!=$('idd'))$('idd').value=IDS[K(cur)]||''});
 db.doc('config/correcoes').onSnapshot(s=>{if(!s.exists)return;CORR=s.data();aplicaCorr()});
 db.doc('config/treino').onSnapshot(s=>{if(!s.exists)return;const t=s.data();HIST=t.HIST||[];NOTAS=t.NOTAS||[];if(document.activeElement!=guia)guia.value=t.guia||'';listaHist()});
@@ -318,3 +318,12 @@ for(const [c,r] of [['n','Nome'],['c','Capítulo'],['num','Número do Capítulo'
 const s=el('button','Salvar correção','p');g.append(s);s.onclick=()=>{const x=Object.fromEntries(Object.entries(campos).map(([c,e])=>[c,e.value.trim()]));
 if(!x.n||!x.c)return say('Nome e Capítulo são obrigatórios.');if(x.uf&&!sigla(x.uf))return say('UF não reconhecida.');
 CORR[K(i)]=x;try{localStorage.setItem('dev-cnie-corr',JSON.stringify(CORR))}catch(e){}if(db)db.doc('config/correcoes').set(CORR).catch(()=>say('Correção não salva no banco.'));g.close();aplicaCorr();say('Dados corrigidos.')}};
+
+// reenvio manual: não depende da marca de "já migrado" e não troca uma revisada por um rascunho
+$('subir').onclick=async()=>{let local={},nomes={};try{local=JSON.parse(localStorage.getItem('dev-cnie-2')||localStorage.getItem('dev-cnie'))||{};nomes=JSON.parse(localStorage.getItem('dev-cnie-nomes'))||{}}catch(e){}
+const lista=Object.entries(local).filter(([k,v])=>v.t&&(!M[k]?.t||(v.ok&&!M[k].ok)));
+$('subir').disabled=true;say('Enviando...');
+try{for(const[k,v]of lista){await db.doc('msgs/'+k).set(v);M[k]=v}
+if(Object.keys(nomes).some(k=>!IDS[k])){IDS={...nomes,...IDS};await db.doc('config/nomes').set(IDS)}
+list();show();say(lista.length?lista.length+' texto(s) enviados ao banco.':'Nada novo neste aparelho para enviar.')}
+catch(e){say('Falha ao enviar ('+(e.code||e.message)+'). Nada foi apagado.')}finally{$('subir').disabled=false}};
