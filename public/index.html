@@ -73,6 +73,7 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto" checked style="width:auto"> Gerar sozinho as cartas novas</label>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mail" style="width:auto"> Enviar e-mail ao marcar revisada</label>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fundo" checked style="width:auto"> Análise profunda (mais lenta)</label>
+<details><summary>Histórico de ajustes</summary><div id="hist"></div></details>
 <details><summary>Treinar o Gemini</summary><p>Escreva como as cartas devem ser. As 2 últimas revisadas também servem de exemplo.</p><textarea id="guia" rows="6" aria-label="Orientações para o Gemini" placeholder="Ex.: frases mais curtas; comece por uma conquista concreta."></textarea></details>
 <div id="list"></div>
 <details><summary>Juntar textos</summary><button id="exp">Exportar meus textos</button><p>Importar arquivo de outra pessoa:</p><input type="file" id="imp" accept=".json"></details>
@@ -81,9 +82,10 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 <div class="card"><h2 id="nome"></h2><small id="meta"></small><div class="notas" id="notas"></div>
 <div class="seg" role="tablist"><button id="t0" role="tab" aria-selected="true">Mensagem</button><button id="t1" role="tab" aria-selected="false">Respostas</button></div>
 <section id="v0"><small>Significado do nome</small><textarea id="idd" rows="3" placeholder="É criado junto com a mensagem" aria-label="Significado do nome" style="margin:4px 0 12px"></textarea><small>Mensagem</small><textarea id="msg" aria-label="Mensagem" placeholder="Toque em Gerar mensagem ou escreva aqui"></textarea>
-<div class="row"><button class="p" id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="limpar">Limpar mensagem</button><button id="send">Enviar por e-mail</button><button id="down" hidden>Baixar documento</button></div><div style="margin-top:16px"><small>Como ficou esta carta? Sua avaliação ensina o Gemini.</small>
-<input id="motivo" type="text" placeholder="O que melhorar? Ex.: falou pouco da dificuldade" aria-label="O que melhorar" style="margin:6px 0">
-<div style="display:flex;gap:8px"><button id="boa">Ficou boa</button><button id="ruim">Precisa melhorar</button></div></div>
+<div class="row"><button class="p" id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="limpar">Limpar mensagem</button><button id="send">Enviar por e-mail</button><button id="down" hidden>Baixar documento</button></div><div style="margin-top:16px"><small>Quer mudar algo? O Gemini altera só o que você pedir.</small>
+<input id="motivo" type="text" placeholder="Ex.: fale mais da dificuldade no segundo parágrafo" aria-label="O que mudar" style="margin:6px 0">
+<div style="display:flex;gap:8px"><button id="boa">Ficou boa</button><button id="ruim">Ajustar carta</button><button id="desfaz">Desfazer ajuste</button></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar nas próximas cartas</label></div>
 </section>
 <section id="v1" hidden><div id="resp"></div></section>
 <div class="row"><button id="prev">‹ Anterior</button><button id="next">Próximo ›</button></div></div></article></main></div>
