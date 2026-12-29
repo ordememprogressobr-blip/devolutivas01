@@ -54,6 +54,7 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 #aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;z-index:20;background:#1d1d1ff2;color:#fff;padding:12px 18px;border-radius:16px;text-align:center;font-size:.95rem}#aviso:empty{display:none}
 #pg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;z-index:19;background:var(--c);border:1px solid var(--l);border-radius:22px;padding:16px;box-shadow:0 12px 40px #0004;text-align:center}#pg b{display:block;font-size:1.8rem}#pg progress{width:100%;height:10px;accent-color:var(--a)}#pg span{display:block;margin:8px 0}
 </style><style>img{max-width:100%}[hidden]{display:none!important}</style>
+<style>#v0 .row #gen{padding:20px;font-size:1.25rem;font-weight:700}</style>
 </head>
 <body>
 <div id="login" class="card" style="max-width:380px;margin:12vh auto;text-align:center">
@@ -74,8 +75,8 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 </aside><article><button id="back">‹ Voltar à lista</button>
 <div class="card"><h2 id="nome"></h2><small id="meta"></small><div class="notas" id="notas"></div>
 <div class="seg" role="tablist"><button id="t0" role="tab" aria-selected="true">Mensagem</button><button id="t1" role="tab" aria-selected="false">Respostas</button></div>
-<section id="v0"><small>Significado do nome</small><textarea id="idd" rows="3" placeholder="É criado junto com a mensagem" aria-label="Significado do nome" style="margin:4px 0 12px"></textarea><small>Mensagem</small><textarea id="msg" aria-label="Mensagem" placeholder="Toque em Copiar pedido, cole no chat e traga a resposta para cá"></textarea>
-<div class="row"><button class="p" id="pedir">Copiar pedido</button><button id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="down" hidden>Baixar documento</button></div></section>
+<section id="v0"><small>Significado do nome</small><textarea id="idd" rows="3" placeholder="É criado junto com a mensagem" aria-label="Significado do nome" style="margin:4px 0 12px"></textarea><small>Mensagem</small><textarea id="msg" aria-label="Mensagem" placeholder="Toque em Gerar mensagem ou escreva aqui"></textarea>
+<div class="row"><button class="p" id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="down" hidden>Baixar documento</button></div></section>
 <section id="v1" hidden><div id="resp"></div></section>
 <div class="row"><button id="prev">‹ Anterior</button><button id="next">Próximo ›</button></div></div></article></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
