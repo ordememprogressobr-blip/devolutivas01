@@ -67,14 +67,15 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 <input id="q" type="search" placeholder="Buscar nome ou capítulo" aria-label="Buscar">
 <select id="uf" aria-label="Estado"></select>
 <select id="st" aria-label="Situação"><option value="">Todas as situações</option><option>Sem texto</option><option>Rascunho</option><option>Revisado</option></select>
-<button class="p" id="lote">Gerar 20 mensagens</button><small id="aviso" role="status"></small>
+<button id="lote">Gerar 20 mensagens</button><small id="aviso" role="status"></small>
 <div id="list"></div>
+<details><summary>Juntar textos</summary><button id="exp">Exportar meus textos</button><p>Importar arquivo de outra pessoa:</p><input type="file" id="imp" accept=".json"></details>
 <details><summary>Assinatura</summary><textarea id="ass" rows="4"></textarea></details>
 </aside><article><button id="back">‹ Voltar à lista</button>
 <div class="card"><h2 id="nome"></h2><small id="meta"></small><div class="notas" id="notas"></div>
 <div class="seg" role="tablist"><button id="t0" role="tab" aria-selected="true">Mensagem</button><button id="t1" role="tab" aria-selected="false">Respostas</button></div>
-<section id="v0"><small>Significado do nome</small><textarea id="idd" rows="3" placeholder="É criado junto com a mensagem" aria-label="Significado do nome" style="margin:4px 0 12px"></textarea><small>Mensagem</small><textarea id="msg" aria-label="Mensagem" placeholder="Toque em Gerar mensagem ou escreva aqui"></textarea>
-<div class="row"><button class="p" id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="down" hidden>Baixar documento</button></div></section>
+<section id="v0"><small>Significado do nome</small><textarea id="idd" rows="3" placeholder="É criado junto com a mensagem" aria-label="Significado do nome" style="margin:4px 0 12px"></textarea><small>Mensagem</small><textarea id="msg" aria-label="Mensagem" placeholder="Toque em Copiar pedido, cole no chat e traga a resposta para cá"></textarea>
+<div class="row"><button class="p" id="pedir">Copiar pedido</button><button id="gen">Gerar mensagem</button><button id="save">Salvar</button><button id="ok">Marcar revisada</button><button id="copy">Copiar</button><button id="down" hidden>Baixar documento</button></div></section>
 <section id="v1" hidden><div id="resp"></div></section>
 <div class="row"><button id="prev">‹ Anterior</button><button id="next">Próximo ›</button></div></div></article></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

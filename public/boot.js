@@ -13,19 +13,21 @@
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, chave, bytes(ct)));
   }
 
-  // geração de mensagens (opcional): precisa de SENHA e ANTHROPIC_API_KEY na Vercel
+  // geração com Gemini: precisa de SENHA e GEMINI_API_KEY na Vercel
   const sample = async (prompt, o = {}) => {
-    const r = await fetch('api/gerar', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-senha': encodeURIComponent(senha) },
-      body: JSON.stringify({ prompt, webSearch: !!o.webSearch })
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(), { code: j.code || 'erro_' + r.status });
-    o.onText?.({ text: j.text });
-    return { text: j.text };
+    for (let n = 0; ; n++) {
+      const r = await fetch('api/gerar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-senha': encodeURIComponent(senha) },
+        body: JSON.stringify({ prompt })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { o.onText?.({ text: j.text }); return { text: j.text }; }
+      if (r.status !== 429 || n === 2) throw Object.assign(new Error(), { code: j.code || 'erro_' + r.status });
+      await new Promise(ok => setTimeout(ok, 35000)); // limite por minuto do plano grátis
+    }
   };
-  sample.limits = async () => ({ webSearch: true });
+  sample.limits = async () => ({ webSearch: false });
   const downloads = { async save({ filename, data }) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click();
   } };
