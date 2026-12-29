@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8"><title>Trocar senha</title>
+<body style="font:16px system-ui;max-width:420px;margin:40px auto;padding:0 16px">
+<h2>Trocar a senha dos dados</h2>
+<p>Tudo acontece neste computador. Nada é enviado.</p>
+<p>Arquivo dados.js atual<br><input type="file" id="f" accept=".js"></p>
+<p>Senha atual<br><input type="password" id="a"></p>
+<p>Senha nova (8 ou mais caracteres)<br><input type="password" id="n"></p>
+<button id="b">Gerar novo dados.js</button>
+<p id="m" role="status"></p>
+<script>
+const $ = i => document.getElementById(i);
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = u => { let s = ''; new Uint8Array(u).forEach(x => s += String.fromCharCode(x)); return btoa(s); };
+const chave = async (senha, salt, uso) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
+  await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, [uso]);
+$('b').onclick = async () => {
+  const diz = t => $('m').textContent = t;
+  const arq = $('f').files[0], nova = $('n').value;
+  if (!arq) return diz('Escolha o arquivo dados.js.');
+  if (nova.length < 8) return diz('A senha nova precisa de 8 ou mais caracteres.');
+  diz('Trabalhando...');
+  const texto = await arq.text(), achado = texto.match(/window\.CIFRADO=(\{[^}]*\});/);
+  if (!achado) return diz('Este não parece ser o dados.js do site.');
+  let claro;
+  try {
+    const { salt, iv, ct } = JSON.parse(achado[1]);
+    claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, await chave($('a').value, bytes(salt), 'decrypt'), bytes(ct));
+  } catch { return diz('Senha atual incorreta.'); }
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await chave(nova, salt, 'encrypt'), claro);
+  const novo = texto.replace(achado[0], () => 'window.CIFRADO=' + JSON.stringify({ salt: b64(salt), iv: b64(iv), ct: b64(ct) }) + ';');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([novo], { type: 'text/javascript' }));
+  link.download = 'dados.js';
+  link.click();
+  diz('Pronto. Envie este dados.js para a pasta public e mude SENHA na Vercel.');
+};
+</script>

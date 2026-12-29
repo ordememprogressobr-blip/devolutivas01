@@ -1,12 +1,14 @@
 # Devolutivas CNIE
 
-## 1. Supabase
-1. Crie um projeto em supabase.com.
-2. SQL Editor: abra `supabase/schema.sql`, troque o e-mail no final e execute.
-3. SQL Editor: execute o `dados-privados.sql` (fica só com você, fora do GitHub).
-4. Authentication > Users > Add user: crie o usuário com o mesmo e-mail (marque "Auto Confirm User").
-5. Authentication > configurações de login: desligue novos cadastros ("Allow new users to sign up").
-6. Copie a Project URL e a chave anon (ou publishable).
+## 1. Supabase (textos compartilhados)
+1. SQL Editor: execute `supabase/schema.sql`.
+2. Copie a Project URL e a chave **secreta** (`sb_secret_...` ou `service_role`). Ela vai só na Vercel, nunca no GitHub.
+3. Na Vercel: `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`. Redeploy.
+
+## Trocar a senha
+1. Abra `ferramentas/trocar-senha.html` no computador (duplo clique).
+2. Escolha o `public/dados.js`, digite a senha atual e a nova, e baixe o novo `dados.js`.
+3. Envie o novo arquivo para `public/` no GitHub, mude `SENHA` na Vercel para a mesma senha e faça Redeploy.
 
 ## 2. GitHub
 Descompacte o zip e envie o conteúdo (não o zip) para um repositório **privado**.

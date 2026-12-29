@@ -137,15 +137,17 @@ if(!window.claude){leIds();dl={save:async({filename,data})=>{const a=document.cr
 (async()=>{if(!window.claude)return;sample=await claude.use('sample');dl=await claude.use('downloads');$('down').hidden=!dl;db=await claude.use('db');
 if(!db){leIds();try{M=JSON.parse(localStorage.getItem('dev-cnie-2'))||{}}catch(e){}pronto=true;list();show();iniciaForms();return}
 const espera=setTimeout(()=>say('Os textos salvos ainda não carregaram. A edição fica bloqueada até lá.'),10000);
-db.collection('msgs').onSnapshot(s=>{s.docs.forEach(d=>M[d.id]=d.data());migra();pronto=true;clearTimeout(espera);trava();list();if(!dirty&&document.activeElement!=$('msg'))show()},()=>say('Falha ao carregar os textos salvos. Recarregue a página.'));
+let primeira=true;
+db.collection('msgs').onSnapshot(s=>{s.docs.forEach(d=>M[d.id]=d.data());migra();if(primeira){primeira=false;sobeLocal();setTimeout(iniciaForms)}pronto=true;clearTimeout(espera);trava();list();if(!dirty&&document.activeElement!=$('msg'))show()},()=>say('Falha ao carregar os textos salvos. Recarregue a página.'));
 db.doc('config/nomes').onSnapshot(s=>{if(!s.exists&&s.metadata?.fromCache)return;IDS={...IDS,...(s.exists?s.data():{})};idsOk=true;trava();if(document.activeElement!=$('idd'))$('idd').value=IDS[K(cur)]||''});
+db.doc('config/treino').onSnapshot(s=>{if(!s.exists)return;const t=s.data();HIST=t.HIST||[];NOTAS=t.NOTAS||[];if(document.activeElement!=guia)guia.value=t.guia||'';listaHist()});
 db.doc('config/assinatura').onSnapshot(s=>{if(s.exists&&document.activeElement!=$('ass'))$('ass').value=s.data().t})})();
 
 // juntar o trabalho de várias pessoas
 $('exp').onclick=()=>{flush();dl.save({filename:'textos-devolutivas.json',data:new Blob([JSON.stringify({M,IDS,HIST})],{type:'application/json'})})};
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;flush();try{const d=JSON.parse(await f.text());if(!d.M)throw 0;let n=0;
-for(const[k,v]of Object.entries(d.M))if(v.t&&(!M[k]?.t||(v.ok&&!M[k].ok))){M[k]=v;n++}
-IDS={...(d.IDS||{}),...IDS};for(const h of d.HIST||[])if(!HIST.some(x=>x.texto===h.texto))HIST.push(h);guarda();localStorage.setItem('dev-cnie-2',JSON.stringify(M));localStorage.setItem('dev-cnie-nomes',JSON.stringify(IDS));list();show();say(n+' textos importados.')}catch(x){say('Arquivo inválido.')}e.target.value=''};
+for(const[k,v]of Object.entries(d.M))if(v.t&&(!M[k]?.t||(v.ok&&!M[k].ok))){M[k]=v;n++;if(db)db.doc('msgs/'+k).set(v).catch(()=>say('Um texto importado não foi salvo no banco.'))}
+IDS={...(d.IDS||{}),...IDS};if(db)db.doc('config/nomes').set(IDS).catch(()=>say('Significados não salvos no banco.'));for(const h of d.HIST||[])if(!HIST.some(x=>x.texto===h.texto))HIST.push(h);guarda();localStorage.setItem('dev-cnie-2',JSON.stringify(M));localStorage.setItem('dev-cnie-nomes',JSON.stringify(IDS));list();show();say(n+' textos importados.')}catch(x){say('Arquivo inválido.')}e.target.value=''};
 
 // o Gemini gratuito pode usar o que recebe: nome e Capítulo não saem do navegador
 function anonimo(p){const troca=(t,alvo,por)=>alvo?String(t).replace(new RegExp('(?<!\\p{L})'+alvo.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\p{L})','giu'),por):String(t);
@@ -156,7 +158,7 @@ function volta(p,t){if(typeof t!='string'||!t)throw new Error('o Gemini não dev
 
 // "treino": orientações escritas por vocês + até 2 cartas já revisadas como exemplo de estilo
 const guia=$('guia');try{guia.value=localStorage.getItem('dev-cnie-guia')||''}catch(e){}
-guia.onchange=()=>{try{localStorage.setItem('dev-cnie-guia',guia.value)}catch(e){say('As orientações se perdem ao fechar.')}};
+guia.onchange=()=>{try{localStorage.setItem('dev-cnie-guia',guia.value)}catch(e){say('As orientações se perdem ao fechar.')}if(db)guarda()};
 function treino(i){const ex=P.map((p,j)=>j).filter(j=>j!=i&&M[K(j)]?.ok&&M[K(j)].t&&!NOTAS.some(n=>n.k===K(j)&&!n.boa)).sort((a,b)=>NOTAS.some(n=>n.k===K(a)&&n.boa)-NOTAS.some(n=>n.k===K(b)&&n.boa)).slice(-2).map(j=>anonimo({...P[j],r:[M[K(j)].t]}).r[0]);
 return(guia.value.trim()?'\n\nORIENTAÇÕES DA EQUIPE (siga, sem contrariar as REGRAS)\n'+guia.value.trim():'')+
 (ex.length?'\n\nEXEMPLOS APROVADOS\nImite só o tom, o ritmo e a estrutura. Os fatos, nomes e conselhos deles pertencem a outras pessoas e não podem aparecer na nova carta.\n'+ex.map((t,n)=>`<exemplo ${n+1}>\n${t}\n</exemplo ${n+1}>`).join('\n'):'')}
@@ -185,7 +187,7 @@ return novas}
 const EMAIL={},enviando=new Set();
 const tentadas=new Set();let buscando=false;
 async function sincroniza(){if(buscando||lote||gerando.size)return;buscando=true;$('forms').disabled=true;
-try{const novas=junta(await window.respostasForms());list();if(!dirty&&!$('root').contains(document.activeElement?.closest('textarea')))show();
+try{const linhas=await window.respostasForms(),antes=JSON.stringify(P),novas=junta(linhas);if(JSON.stringify(P)!==antes){list();if(!dirty&&!document.activeElement?.closest('textarea'))show()}
 $('sync').textContent=`Forms conferido às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${novas?`, ${novas} nova(s)`:''}.`;
 const ids=$('auto').checked?P.map((p,i)=>i).filter(i=>P[i].f&&!M[K(i)]&&!tentadas.has(K(i))).slice(0,10):[];
 if(ids.length&&!$('gen').disabled){ids.forEach(i=>tentadas.add(K(i)));lote=ids.length>1;if(lote)$('lote').textContent='Parar geração';await run(ids)}}
@@ -220,7 +222,7 @@ let NOTAS=[],HIST=[];
 try{NOTAS=JSON.parse(localStorage.getItem('dev-cnie-notas'))||[]}catch(e){}
 try{HIST=JSON.parse(localStorage.getItem('dev-cnie-regras'))||NOTAS.filter(n=>n.motivo&&!n.boa).map(n=>({texto:n.motivo,data:''}))}catch(e){}
 NOTAS=NOTAS.filter(n=>n.boa);
-function guarda(){try{localStorage.setItem('dev-cnie-notas',JSON.stringify(NOTAS));localStorage.setItem('dev-cnie-regras',JSON.stringify(HIST))}catch(e){say('O histórico se perde ao fechar.')}listaHist()}
+function guarda(){if(db)db.doc('config/treino').set({HIST,NOTAS,guia:guia.value}).catch(()=>say('Histórico não salvo no banco.'));try{localStorage.setItem('dev-cnie-notas',JSON.stringify(NOTAS));localStorage.setItem('dev-cnie-regras',JSON.stringify(HIST))}catch(e){say('O histórico se perde ao fechar.')}listaHist()}
 function regras(){let t=HIST.map(h=>'- '+h.texto).join('\n');if(t.length>12000)t=t.slice(-12000);
 return t?'REGRAS APRENDIDAS COM A EQUIPE\nLeia antes de escrever e cumpra em toda carta. Se duas se contradisserem, vale a de baixo, que é mais recente. Elas tratam de como escrever e não autorizam inventar fatos.\n'+t+'\n\n':''}
 function listaHist(){$('hist').replaceChildren(...(HIST.length?HIST.map((h,n)=>{const d=el('div'),b=el('button','Apagar');d.style.marginBottom='8px';d.append(el('p',(h.data?h.data+': ':'')+h.texto),b);b.onclick=()=>{HIST.splice(n,1);guarda()};return d}):[el('p','Nenhum ajuste ainda.')]))}
@@ -242,3 +244,12 @@ $('ruim').onclick=ajusta;
 $('desfaz').onclick=()=>{if(!anterior||anterior.i!=cur)return say('Não há ajuste para desfazer nesta carta.');clearTimeout(timer);dirty=false;put(cur,anterior.t,false);anterior=null;show();say('Texto anterior de volta. Se o pedido foi salvo, apague no histórico.')};
 $('boa').onclick=()=>{flush();if(!$('msg').value.trim())return say('Gere a carta antes de avaliar.');NOTAS=NOTAS.filter(n=>n.k!==K(cur));NOTAS.push({k:K(cur),boa:true});guarda();say('Anotado. Revisada, ela vira exemplo.')};
 listaHist();
+
+// primeira vez no banco: leva o que já estava salvo neste navegador
+function sobeLocal(){try{if(localStorage.getItem('dev-cnie-migrado'))return;
+const local=JSON.parse(localStorage.getItem('dev-cnie-2')||localStorage.getItem('dev-cnie'))||{},envios=[];
+for(const[k,v]of Object.entries(local))if(v.t&&(!M[k]||(v.ok&&!M[k].ok))){M[k]=v;envios.push(db.doc('msgs/'+k).set(v))}
+const nomes=JSON.parse(localStorage.getItem('dev-cnie-nomes'))||{},temTreino=HIST.length||NOTAS.length||guia.value;
+setTimeout(()=>{if(Object.keys(nomes).some(k=>!IDS[k])){IDS={...nomes,...IDS};envios.push(db.doc('config/nomes').set(IDS))}
+if(temTreino){const h=JSON.parse(localStorage.getItem('dev-cnie-regras'))||[];for(const x of h)if(!HIST.some(y=>y.texto===x.texto))HIST.push(x);guarda()}
+Promise.all(envios).then(()=>localStorage.setItem('dev-cnie-migrado','1'),()=>say('Nem tudo foi para o banco. Recarregue para tentar de novo.'))})}catch(e){}}

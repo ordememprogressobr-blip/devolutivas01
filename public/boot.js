@@ -57,13 +57,62 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click();
   } };
 
+  // banco compartilhado (Supabase). Sem as variáveis na Vercel, o site salva só no navegador
+  async function banco() {
+    const lista = async () => {
+      const r = await chama('api/db', { op: 'list' });
+      if (!r.ok) throw await falhou(r);
+      return (await r.json()).docs;
+    };
+    let inicio;
+    try { inicio = await lista(); }
+    catch (e) { if (e.code === 'sem_supabase' || e.code === 'erro_404') return; inicio = e; }
+    const ouvintes = [];
+    let gravando = 0, versao = 0;
+    const avisa = docs => ouvintes.forEach(o => {
+      const meus = docs.filter(d => o.meu(d.path)), agora = JSON.stringify(meus);
+      if (agora !== o.antes) { o.antes = agora; o.cb(meus); }
+    });
+    const busca = async () => {
+      const v = versao;
+      try {
+        const docs = await lista();
+        if (!gravando && v === versao) avisa(docs); // não desfaz o que acabou de ser salvo
+      } catch (e) { ouvintes.forEach(o => { if (o.antes === undefined) o.erro?.(e); }); }
+    };
+    const ouve = (meu, cb, erro) => {
+      ouvintes.push({ meu, cb, erro });
+      if (ouvintes.length === 1) setTimeout(() => {
+        if (Array.isArray(inicio)) avisa(inicio); else ouvintes.forEach(o => o.erro?.(inicio));
+        setInterval(() => { if (!document.hidden) busca(); }, 20000);
+      });
+    };
+    return {
+      doc: path => ({
+        async set(data) {
+          gravando++; versao++;
+          try {
+            const r = await chama('api/db', { op: 'set', path, data });
+            if (!r.ok) throw await falhou(r);
+          } finally { gravando--; }
+        },
+        onSnapshot: (cb, erro) => ouve(p => p === path, d => cb({ exists: !!d[0], data: () => d[0]?.data }), erro)
+      }),
+      collection: nome => ({
+        onSnapshot: (cb, erro) => ouve(p => p.startsWith(nome + '/'),
+          d => cb({ docs: d.map(x => ({ id: x.path.slice(nome.length + 1), data: () => x.data })) }), erro)
+      })
+    };
+  }
+
   async function abrir() {
     senha = el('senha').value;
     el('entrar').disabled = true;
     msg('Abrindo…');
     try { el('d').textContent = await decifrar(); }
     catch { el('entrar').disabled = false; return msg('Senha incorreta.'); }
-    window.claude = { use: async n => ({ sample, downloads })[n] };
+    const db = await banco();
+    window.claude = { use: async n => ({ sample, downloads, db })[n] };
     const s = document.createElement('script');
     s.src = 'app.js';
     s.onload = () => { el('login').hidden = true; el('root').hidden = false; };
