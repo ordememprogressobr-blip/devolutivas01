@@ -55,6 +55,17 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 #pg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;z-index:19;background:var(--c);border:1px solid var(--l);border-radius:22px;padding:16px;box-shadow:0 12px 40px #0004;text-align:center}#pg b{display:block;font-size:1.8rem}#pg progress{width:100%;height:10px;accent-color:var(--a)}#pg span{display:block;margin:8px 0}
 </style><style>img{max-width:100%}[hidden]{display:none!important}</style>
 <style>#v0 .row #gen{padding:20px;font-size:1.25rem;font-weight:700}</style>
+<style>
+.topo{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin:14px 0 8px}.topo h1{font-size:1.5rem;margin:0}.topo .barra{width:100%;max-width:none;margin:4px 0 0;height:6px}
+.kpis{grid-template-columns:repeat(6,1fr)!important;gap:8px;margin:8px 0 12px}.kpis button{border-radius:16px;padding:10px 6px;color:var(--t);display:flex;flex-direction:column;align-items:center}.kpis button b{font-size:1.35rem}.kpis button span{font-size:.75rem;color:var(--m);line-height:1.2}.kpis button[aria-pressed=true]{outline:2px solid var(--a)}
+.fixo{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-radius:16px;padding:8px}#q{font-size:1.05rem}.filtros{display:flex;gap:8px;margin-top:8px}.filtros>*{flex:1;min-width:0}
+.dot{vertical-align:middle}.Sem{background:var(--m)}.Enviado{background:var(--a)}.legenda p{white-space:pre-line}#mais{width:100%}
+dialog{width:min(680px,94vw);max-height:88vh;overflow:auto;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:24px;padding:20px}dialog::backdrop{background:#0008}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}dialog label{display:flex;gap:8px;align-items:center;margin:8px 0}dialog input[type=checkbox]{width:auto;flex:none}
+dialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}dialog td,dialog th{padding:5px 8px;border-bottom:1px solid var(--l);text-align:left}.hist{display:grid;grid-template-columns:28px 1fr 34px;gap:8px;align-items:center}
+@media(min-width:761px){#list{max-height:calc(100vh - 300px)!important;min-height:240px}.fixo{position:static;background:none;padding:0}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(3,1fr)!important}.kpis div:first-child{grid-column:auto}.ler .topo{display:none}}
+</style>
 </head>
 <body>
 <div id="login" class="card" style="max-width:380px;margin:12vh auto;text-align:center">
@@ -62,22 +73,30 @@ details{border:0;background:var(--f);border-radius:16px;padding:14px 16px;margin
 <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" style="margin-bottom:12px">
 <button class="p" id="entrar" style="width:100%">Entrar</button></div>
 <div class="wrap" id="root" hidden>
-<header class="hero"><small>Ordem DeMolay Brasil, gestão 2026/2027</small><h1>Devolutivas CNIE</h1><p>A jornada de cada Mestre Conselheiro, lida e respondida uma a uma.</p><div class="barra"><i id="bar"></i></div><small id="pct"></small></header>
-<div class="kpis"><div><b id="k0"></b><span>respostas</span></div><div><b id="k1"></b><span>com mensagem</span></div><div><b id="k2"></b><span>revisadas</span></div><div><b id="k3"></b><span>nota média: formação como líder</span></div><div><b id="k4"></b><span>nota média: fortalecimento do Capítulo</span></div></div>
+<header class="topo"><h1>Devolutivas CNIE</h1><button id="abrecfg">⚙ Configurações</button><div class="barra"><i id="bar"></i></div><small id="pct"></small></header>
+<div class="kpis"><button data-st=""><b id="k0"></b><span>todas</span></button><button data-st="Sem texto"><b id="k1"></b><span><i class="dot Sem"></i>sem carta</span></button><button data-st="Rascunho"><b id="k2"></b><span><i class="dot Rascunho"></i>rascunhos</span></button><button data-st="Revisado"><b id="k3"></b><span><i class="dot Revisado"></i>revisadas</span></button><button data-st="Enviado"><b id="k4"></b><span><i class="dot Enviado"></i>enviadas</span></button><button id="abrenotas"><b id="k5"></b><span>notas médias ›</span></button></div>
 <main><aside>
-<input id="q" type="search" placeholder="Buscar nome ou capítulo" aria-label="Buscar">
-<select id="uf" aria-label="Estado"></select>
-<select id="st" aria-label="Situação"><option value="">Todas as situações</option><option>Sem texto</option><option>Rascunho</option><option>Revisado</option></select>
-<button id="lote">Gerar 20 mensagens</button><small id="aviso" role="status"></small>
-<button id="forms" style="width:100%" hidden>Buscar respostas do Forms</button><small id="sync" role="status" style="display:block"></small>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto" checked style="width:auto"> Gerar sozinho as cartas novas</label>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mail" style="width:auto"> Enviar e-mail ao marcar revisada</label>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fundo" checked style="width:auto"> Análise profunda (mais lenta)</label>
+<div class="fixo"><input id="q" type="search" placeholder="Buscar nome, capítulo ou UF" aria-label="Buscar">
+<div class="filtros"><select id="uf" aria-label="Estado"></select><button id="zera">Limpar filtros</button></div>
+<small id="achados"></small></div>
+<select id="st" hidden><option value=""></option><option>Sem texto</option><option>Rascunho</option><option>Revisado</option><option>Enviado</option></select>
+<div class="filtros"><button id="lote">Gerar 20 mensagens</button><button id="envlote">Enviar revisadas</button></div><small id="aviso" role="status"></small>
+<details class="legenda"><summary>O que significam as bolinhas?</summary><p><i class="dot Sem"></i>Cinza: ainda sem carta.
+<i class="dot Rascunho"></i>Laranja: rascunho, falta revisar.
+<i class="dot Revisado"></i>Verde: revisada, falta enviar.
+<i class="dot Enviado"></i>Azul: enviada por e-mail.
+“Repetido”: a pessoa respondeu mais de uma vez.</p></details>
+<div id="list"></div><button id="mais">Mostrar mais 20</button>
+<dialog id="cfg"><div class="cab"><h2>Configurações</h2><button id="fechacfg">Fechar</button></div>
+<button id="forms" hidden></button><small id="sync" role="status"></small>
+<label><input type="checkbox" id="auto" checked> Gerar sozinho as cartas novas</label>
+<label><input type="checkbox" id="mail"> Abrir o envio ao marcar revisada</label>
+<label><input type="checkbox" id="fundo" checked> Análise profunda (mais lenta)</label>
 <details><summary>Histórico de ajustes</summary><div id="hist"></div></details>
 <details><summary>Treinar o Gemini</summary><p>Escreva como as cartas devem ser. As 2 últimas revisadas também servem de exemplo.</p><textarea id="guia" rows="6" aria-label="Orientações para o Gemini" placeholder="Ex.: frases mais curtas; comece por uma conquista concreta."></textarea></details>
-<div id="list"></div>
 <details><summary>Juntar textos</summary><button id="exp">Exportar meus textos</button><p>Importar arquivo de outra pessoa:</p><input type="file" id="imp" accept=".json"></details>
 <details><summary>Assinatura</summary><textarea id="ass" rows="4"></textarea></details>
+</dialog>
 </aside><article><button id="back">‹ Voltar à lista</button>
 <div class="card"><h2 id="nome"></h2><small id="meta"></small><div class="notas" id="notas"></div>
 <div class="seg" role="tablist"><button id="t0" role="tab" aria-selected="true">Mensagem</button><button id="t1" role="tab" aria-selected="false">Respostas</button></div>

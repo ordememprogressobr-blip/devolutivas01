@@ -5,11 +5,6 @@
 2. Copie a Project URL e a chave **secreta** (`sb_secret_...` ou `service_role`). Ela vai só na Vercel, nunca no GitHub.
 3. Na Vercel: `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`. Redeploy.
 
-## Trocar a senha
-1. Abra `ferramentas/trocar-senha.html` no computador (duplo clique).
-2. Escolha o `public/dados.js`, digite a senha atual e a nova, e baixe o novo `dados.js`.
-3. Envie o novo arquivo para `public/` no GitHub, mude `SENHA` na Vercel para a mesma senha e faça Redeploy.
-
 ## 2. GitHub
 Descompacte o zip e envie o conteúdo (não o zip) para um repositório **privado**.
 
