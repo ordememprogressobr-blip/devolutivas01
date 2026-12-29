@@ -30,3 +30,9 @@ Descompacte o zip e envie o conteúdo (não o zip) para um repositório **privad
 
 ## 4. Teste
 Entre, gere uma mensagem, salve, marque como revisada, recarregue a página e baixe o PDF.
+
+## Envio por e-mail
+1. O Forms precisa coletar o e-mail (coluna com "e-mail" no título).
+2. Cole de novo o `planilha/Codigo.gs` no Apps Script. Escolha a função `doPost`, depois Implantar > Gerenciar implantações > editar > **Nova versão** > Implantar, e autorize o envio de e-mails.
+   - Se a autorização não aparecer, crie no editor `function autorizar(){MailApp.getRemainingDailyQuota()}`, execute uma vez e publique outra Nova versão.
+3. No site, use **Enviar por e-mail** ou marque **Enviar e-mail ao marcar revisada**. Os e-mails saem da conta que publicou o script, que tem limite diário.

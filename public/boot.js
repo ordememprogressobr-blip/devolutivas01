@@ -16,6 +16,7 @@
   // geração com Gemini: precisa de SENHA e GEMINI_API_KEY na Vercel
   const chama = (rota, corpo) => fetch(rota, {
     method: 'POST',
+    signal: AbortSignal.timeout(65000),
     headers: { 'Content-Type': 'application/json', 'x-senha': encodeURIComponent(senha) },
     body: JSON.stringify(corpo)
   });
@@ -25,7 +26,7 @@
   };
   const sample = async (prompt, o = {}) => {
     for (let n = 0; ; n++) {
-      const r = await chama('api/gerar', { prompt, sistema: o.system });
+      const r = await chama('api/gerar', { prompt, sistema: o.system, fundo: o.fundo, fluxo: true });
       if (r.ok) {
         const leitor = r.body.getReader(), dec = new TextDecoder();
         let text = '';
@@ -36,7 +37,9 @@
           o.onText?.({ text });
         }
       }
-      if (r.status !== 429 || n === 2) throw await falhou(r);
+      const erro = await falhou(r);
+      if (erro.code !== 'rate_limited' || n === 2) throw erro;
+      o.onWait?.(35);
       await new Promise(ok => setTimeout(ok, 35000)); // limite por minuto do plano grátis
     }
   };
@@ -44,6 +47,10 @@
     const r = await chama('api/respostas', {});
     if (!r.ok) throw await falhou(r);
     return (await r.json()).linhas;
+  };
+  window.enviaEmail = async corpo => {
+    const r = await chama('api/enviar', corpo);
+    if (!r.ok) throw await falhou(r);
   };
   sample.limits = async () => ({ webSearch: false });
   const downloads = { async save({ filename, data }) {
